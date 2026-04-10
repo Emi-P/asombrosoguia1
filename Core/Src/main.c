@@ -109,9 +109,11 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   struct ParpadeoParameters task200Parameters = {
-
+		  .Port = GPIOD,
+		  .Pin = GPIO_PIN_4,
+		  .ms = 200
   };
-  xTaskCreate(vTareaParpadeo,"200ms",200,NULL,0,NULL);
+  xTaskCreate(vTareaParpadeo,"200ms",200,(void *)&task200Parameters,0,NULL);
   vTaskStartScheduler();
   while (1)
   {
@@ -167,7 +169,7 @@ void SystemClock_Config(void)
 
 void vTareaParpadeo(void *pvParameters){
   // Recibir parametros
-  struct ParpadeoParameters parameters =*(struct ParpadeoParameters *) pvParameters;
+  struct ParpadeoParameters parameters = *(struct ParpadeoParameters *) pvParameters;
 	/* LD 4 led verde */
 	const TickType_t xDelay200ms = pdMS_TO_TICKS( parameters.ms );
 	while (1){
