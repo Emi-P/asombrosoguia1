@@ -28,7 +28,11 @@
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-
+struct ParpadeoParameters {
+	uint16_t Pin;
+	GPIO_TypeDef* Port;
+	uint16_t ms;
+};
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -45,13 +49,14 @@
 
 /* USER CODE BEGIN PV */
 
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 void MX_FREERTOS_Init(void);
 /* USER CODE BEGIN PFP */
-
+void vTareaParpadeo(void *pvParameters);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -103,6 +108,11 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  struct ParpadeoParameters task200Parameters = {
+
+  };
+  xTaskCreate(vTareaParpadeo,"200ms",200,NULL,0,NULL);
+  vTaskStartScheduler();
   while (1)
   {
     /* USER CODE END WHILE */
@@ -154,6 +164,18 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+
+void vTareaParpadeo(void *pvParameters){
+  // Recibir parametros
+  struct ParpadeoParameters parameters =*(struct ParpadeoParameters *) pvParameters;
+	/* LD 4 led verde */
+	const TickType_t xDelay200ms = pdMS_TO_TICKS( parameters.ms );
+	while (1){
+		HAL_GPIO_TogglePin(parameters.Port, parameters.Pin);
+		vTaskDelay( xDelay200ms );
+	}
+
+}
 
 /* USER CODE END 4 */
 
