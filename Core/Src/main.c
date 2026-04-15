@@ -98,22 +98,71 @@ int main(void)
   /* USER CODE END 2 */
 
   /* Init scheduler */
-  osKernelInitialize();  /* Call init function for freertos objects (in cmsis_os2.c) */
-  MX_FREERTOS_Init();
+  // osKernelInitialize();  /* Call init function for freertos objects (in cmsis_os2.c) */
+  // MX_FREERTOS_Init();
 
   /* Start scheduler */
-  osKernelStart();
+  // osKernelStart();
 
   /* We should never get here as control is now taken by the scheduler */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  struct ParpadeoParameters task200Parameters = {
-		  .Port = GPIOD,
-		  .Pin = GPIO_PIN_4,
-		  .ms = 200
+  static struct ParpadeoParameters task200Parameters = {
+	  .Pin = LD4_Pin,
+	  .Port = LD4_GPIO_Port,
+	  .ms = 200
   };
-  xTaskCreate(vTareaParpadeo,"200ms",200,(void *)&task200Parameters,0,NULL);
+  static struct ParpadeoParameters task400Parameters = {
+      .Pin = LD3_Pin,
+      .Port = LD3_GPIO_Port,
+      .ms = 400
+  };
+  static struct ParpadeoParameters task600Parameters = {
+      .Pin = LD5_Pin,
+      .Port = LD5_GPIO_Port,
+      .ms = 600
+  };
+  static struct ParpadeoParameters task800Parameters = {
+      .Pin = LD6_Pin,
+      .Port = LD6_GPIO_Port,
+      .ms = 800
+  };
+
+
+  xTaskCreate(
+      vTareaParpadeo,
+      "Blink200",
+      configMINIMAL_STACK_SIZE,
+      &task200Parameters,
+      tskIDLE_PRIORITY,
+      NULL
+  );
+  xTaskCreate(
+      vTareaParpadeo,
+      "Blink400",
+      configMINIMAL_STACK_SIZE,
+      &task400Parameters,
+      tskIDLE_PRIORITY,
+      NULL
+  );
+  xTaskCreate(
+      vTareaParpadeo,
+      "Blink600",
+      configMINIMAL_STACK_SIZE,
+      &task600Parameters,
+      tskIDLE_PRIORITY,
+      NULL
+  );
+  xTaskCreate(
+      vTareaParpadeo,
+      "Blink800",
+      configMINIMAL_STACK_SIZE,
+      &task800Parameters,
+      tskIDLE_PRIORITY,
+      NULL
+  );
+
   vTaskStartScheduler();
   while (1)
   {
@@ -176,7 +225,6 @@ void vTareaParpadeo(void *pvParameters){
 		HAL_GPIO_TogglePin(parameters.Port, parameters.Pin);
 		vTaskDelay( xDelay200ms );
 	}
-
 }
 
 /* USER CODE END 4 */
