@@ -1,5 +1,8 @@
-../Core/Src/main.c:71:5:main	1
-../Core/Src/main.c:180:6:SystemClock_Config	3
-../Core/Src/main.c:219:6:vTareaParpadeo	1
-../Core/Src/main.c:240:6:HAL_TIM_PeriodElapsedCallback	2
-../Core/Src/main.c:258:6:Error_Handler	1
+../Core/Src/main.c:74:5:main	1
+../Core/Src/main.c:162:6:SystemClock_Config	3
+../Core/Src/main.c:201:6:vTareaParpadeo200	1
+../Core/Src/main.c:210:6:vTareaParpadeo400	1
+../Core/Src/main.c:219:6:vTareaParpadeo600	1
+../Core/Src/main.c:228:6:vTareaParpadeo800	1
+../Core/Src/main.c:249:6:HAL_TIM_PeriodElapsedCallback	2
+../Core/Src/main.c:267:6:Error_Handler	1
