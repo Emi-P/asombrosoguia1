@@ -23,7 +23,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "stdio.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -57,6 +57,7 @@ void SystemClock_Config(void);
 void MX_FREERTOS_Init(void);
 /* USER CODE BEGIN PFP */
 void vTareaParpadeo(void *pvParameters);
+void vHandlePush(void *pvParameters);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -95,6 +96,7 @@ int main(void)
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
 
+
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -108,60 +110,30 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  static struct ParpadeoParameters task200Parameters = {
+  static struct ParpadeoParameters LedBloqueante500ms = {
 	  .Pin = LD4_Pin,
 	  .Port = LD4_GPIO_Port,
-	  .ms = 200
-  };
-  static struct ParpadeoParameters task400Parameters = {
-      .Pin = LD3_Pin,
-      .Port = LD3_GPIO_Port,
-      .ms = 400
-  };
-  static struct ParpadeoParameters task600Parameters = {
-      .Pin = LD5_Pin,
-      .Port = LD5_GPIO_Port,
-      .ms = 600
-  };
-  static struct ParpadeoParameters task800Parameters = {
-      .Pin = LD6_Pin,
-      .Port = LD6_GPIO_Port,
-      .ms = 800
+	  .ms = 500
   };
 
+  xTaskCreate(
+      vTareaParpadeo,
+      "LedBloqueante500ms",
+      configMINIMAL_STACK_SIZE,
+      &LedBloqueante500ms,
+      3,
+      NULL
+  );
+  xTaskCreate(
+	  vHandlePush,
+      "LedBloqueante500ms",
+      configMINIMAL_STACK_SIZE,
+      NULL,
+      1,
+      NULL
+  );
 
-  xTaskCreate(
-      vTareaParpadeo,
-      "Blink200",
-      configMINIMAL_STACK_SIZE,
-      &task200Parameters,
-      tskIDLE_PRIORITY,
-      NULL
-  );
-  xTaskCreate(
-      vTareaParpadeo,
-      "Blink400",
-      configMINIMAL_STACK_SIZE,
-      &task400Parameters,
-      tskIDLE_PRIORITY,
-      NULL
-  );
-  xTaskCreate(
-      vTareaParpadeo,
-      "Blink600",
-      configMINIMAL_STACK_SIZE,
-      &task600Parameters,
-      tskIDLE_PRIORITY,
-      NULL
-  );
-  xTaskCreate(
-      vTareaParpadeo,
-      "Blink800",
-      configMINIMAL_STACK_SIZE,
-      &task800Parameters,
-      tskIDLE_PRIORITY,
-      NULL
-  );
+
 
   vTaskStartScheduler();
   while (1)
@@ -216,14 +188,25 @@ void SystemClock_Config(void)
 
 /* USER CODE BEGIN 4 */
 
+void vHandlePush(void *pvParameters) {
+	while(1){
+		if ( HAL_GPIO_ReadPin(B1_GPIO_Port,B1_Pin) == GPIO_PIN_SET ){
+			HAL_GPIO_WritePin(LD5_GPIO_Port,LD5_Pin,GPIO_PIN_SET);
+		}
+		else if ( HAL_GPIO_ReadPin(B1_GPIO_Port,B1_Pin) == GPIO_PIN_RESET ){
+			HAL_GPIO_WritePin(LD5_GPIO_Port,LD5_Pin,GPIO_PIN_RESET);
+		}
+		vTaskDelay(pdMS_TO_TICKS(10)); // Handlear cada 10ms
+	}
+}
+
 void vTareaParpadeo(void *pvParameters){
   // Recibir parametros
   struct ParpadeoParameters parameters = *(struct ParpadeoParameters *) pvParameters;
 	/* LD 4 led verde */
-	const TickType_t xDelay200ms = pdMS_TO_TICKS( parameters.ms );
 	while (1){
 		HAL_GPIO_TogglePin(parameters.Port, parameters.Pin);
-		vTaskDelay( xDelay200ms );
+		HAL_Delay( 500 );
 	}
 }
 
