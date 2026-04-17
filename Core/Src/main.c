@@ -121,15 +121,15 @@ int main(void)
       "LedBloqueante500ms",
       configMINIMAL_STACK_SIZE,
       &LedBloqueante500ms,
-      3,
+      2,
       NULL
   );
   xTaskCreate(
 	  vHandlePush,
-      "LedBloqueante500ms",
+      "PollingBoton",
       configMINIMAL_STACK_SIZE,
       NULL,
-      1,
+      3,
       NULL
   );
 
@@ -191,10 +191,10 @@ void SystemClock_Config(void)
 void vHandlePush(void *pvParameters) {
 	while(1){
 		if ( HAL_GPIO_ReadPin(B1_GPIO_Port,B1_Pin) == GPIO_PIN_SET ){
-			HAL_GPIO_WritePin(LD5_GPIO_Port,LD5_Pin,GPIO_PIN_SET);
+			HAL_GPIO_WritePin(LD6_GPIO_Port,LD6_Pin,GPIO_PIN_SET);
 		}
 		else if ( HAL_GPIO_ReadPin(B1_GPIO_Port,B1_Pin) == GPIO_PIN_RESET ){
-			HAL_GPIO_WritePin(LD5_GPIO_Port,LD5_Pin,GPIO_PIN_RESET);
+			HAL_GPIO_WritePin(LD6_GPIO_Port,LD6_Pin,GPIO_PIN_RESET);
 		}
 		vTaskDelay(pdMS_TO_TICKS(10)); // Handlear cada 10ms
 	}
